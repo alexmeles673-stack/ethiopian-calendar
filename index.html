@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b6e4f" />
+  <title>Ethiopian Calendar</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <span class="brand-emblem" aria-hidden="true">🇪🇹</span>
+        <div class="brand-text">
+          <span class="brand-title" data-i18n="appName">Ethiopian Calendar</span>
+          <span class="brand-subtitle" data-i18n="appSubtitle">13 Months • Ge'ez &amp; Gregorian</span>
+        </div>
+        <button class="icon-btn mobile-close-btn" id="close-sidebar-btn" type="button" aria-label="Close navigation">
+          ✕
+        </button>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" type="button" data-view="calendar">
+          <span class="nav-icon" aria-hidden="true">📅</span>
+          <span class="nav-label" data-i18n="navCalendar">Calendar</span>
+        </button>
+        <button class="nav-item" type="button" data-view="converter">
+          <span class="nav-icon" aria-hidden="true">🔄</span>
+          <span class="nav-label" data-i18n="navConverter">Date Converter</span>
+        </button>
+        <button class="nav-item" type="button" data-view="holidays">
+          <span class="nav-icon" aria-hidden="true">🎉</span>
+          <span class="nav-label" data-i18n="navHolidays">Holidays</span>
+        </button>
+        <button class="nav-item" type="button" data-view="events">
+          <span class="nav-icon" aria-hidden="true">📝</span>
+          <span class="nav-label" data-i18n="navEvents">My Events</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-label" data-i18n="todayEthLabel">Today (Ethiopian)</div>
+        <div class="sidebar-card-value" id="sidebar-eth-today">--</div>
+        <div class="sidebar-card-sub" id="sidebar-greg-today">--</div>
+      </div>
+
+      <div class="sidebar-card countdown-card" id="sidebar-countdown-card">
+        <div class="sidebar-card-label" data-i18n="nextCountdownLabel">Next Countdown</div>
+        <div class="countdown-days" id="countdown-days-value">--</div>
+        <div class="sidebar-card-value" id="countdown-target-title">--</div>
+        <div class="sidebar-card-sub" id="countdown-target-date">--</div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-btn" id="open-sidebar-btn" type="button" aria-label="Open navigation">
+            ☰
+          </button>
+          <div>
+            <h1 class="page-title" id="page-title" data-i18n="navCalendar">Calendar</h1>
+            <p class="live-date-strip">
+              <span id="header-eth-date">--</span>
+              <span class="sep">•</span>
+              <span id="header-greg-date">--</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="clock-group" aria-live="polite">
+            <div class="digital-clock" id="digital-clock">00:00:00</div>
+            <div class="ethiopian-clock" id="ethiopian-clock">--:--</div>
+          </div>
+          <button class="btn btn-ghost" id="lang-toggle-btn" type="button" title="Switch Language">
+            አማርኛ / EN
+          </button>
+          <button class="btn btn-ghost" id="theme-toggle-btn" type="button" title="Toggle Light/Dark Mode">
+            🌙 Dark
+          </button>
+          <button class="btn btn-secondary" id="print-btn" type="button" data-i18n="printBtn">
+            🖨️ Print
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- VIEW 1: CALENDAR -->
+        <section class="view-section active" id="view-calendar" aria-labelledby="page-title">
+          <div class="toolbar-card">
+            <div class="toolbar-group">
+              <button class="btn btn-primary" id="today-btn" type="button" data-i18n="todayBtn">
+                Today
+              </button>
+              <button class="btn btn-secondary" id="prev-month-btn" type="button" data-i18n="prevMonth">
+                ← Prev Month
+              </button>
+              <button class="btn btn-secondary" id="next-month-btn" type="button" data-i18n="nextMonth">
+                Next Month →
+              </button>
+              <button class="btn btn-ghost" id="year-overview-toggle-btn" type="button" data-i18n="yearOverviewBtn">
+                🗓️ 13-Month Overview
+              </button>
+            </div>
+
+            <div class="toolbar-group selectors-group">
+              <label class="sr-only" for="month-select" data-i18n="selectMonth">Month</label>
+              <select class="select-input" id="month-select"></select>
+
+              <label class="sr-only" for="year-input" data-i18n="selectYear">Ethiopian Year</label>
+              <input class="number-input" id="year-input" type="number" min="1" max="9999" step="1" />
+              <button class="btn btn-secondary" id="go-year-btn" type="button" data-i18n="goBtn">
+                Go
+              </button>
+            </div>
+
+            <form class="toolbar-group search-form" id="date-search-form">
+              <label class="sr-only" for="search-eth-date" data-i18n="searchDateLabel">Search Ethiopian Date</label>
+              <input
+                class="text-input"
+                id="search-eth-date"
+                type="text"
+                placeholder="YYYY-MM-DD (e.g. 2019-01-01)"
+                data-i18n-placeholder="searchDatePlaceholder"
+              />
+              <button class="btn btn-primary" type="submit" data-i18n="searchBtn">
+                Search
+              </button>
+            </form>
+          </div>
+
+          <p class="form-feedback" id="calendar-feedback" role="status" aria-live="polite"></p>
+
+          <!-- 13-Month Year Overview Panel -->
+          <div class="panel-card year-overview-panel" id="year-overview-panel" hidden>
+            <div class="panel-header-row">
+              <div>
+                <h3 class="panel-title" id="year-overview-heading">--</h3>
+                <p class="panel-subtitle" id="year-overview-subtitle">--</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="close-year-overview-btn" type="button" data-i18n="closeOverviewBtn">
+                ✕ Back to Month
+              </button>
+            </div>
+            <div class="year-months-grid" id="year-months-grid"></div>
+          </div>
+
+          <div class="calendar-layout" id="single-month-layout">
+            <div class="calendar-card">
+              <div class="calendar-header">
+                <div>
+                  <h2 class="month-heading" id="calendar-month-heading">--</h2>
+                  <p class="month-meta" id="calendar-month-meta">--</p>
+                </div>
+                <div class="legend">
+                  <span class="legend-item"><span class="dot dot-today"></span><span data-i18n="legendToday">Today</span></span>
+                  <span class="legend-item"><span class="dot dot-holiday"></span><span data-i18n="legendHoliday">Holiday</span></span>
+                  <span class="legend-item"><span class="dot dot-event"></span><span data-i18n="legendEvent">Event</span></span>
+                </div>
+              </div>
+
+              <div class="weekdays-grid" id="weekdays-grid"></div>
+              <div class="days-grid" id="days-grid"></div>
+            </div>
+
+            <aside class="side-panel">
+              <div class="panel-card">
+                <h3 class="panel-title" id="selected-date-title" data-i18n="selectedDateDetails">Selected Date</h3>
+                <p class="panel-subtitle" id="selected-date-gregorian">--</p>
+                <div id="selected-date-holidays" class="chip-list"></div>
+
+                <hr class="divider" />
+
+                <h4 class="sub-heading" data-i18n="addEventHeading">Add Personal Event</h4>
+                <form id="quick-event-form" class="stack-form">
+                  <input type="hidden" id="quick-event-eth-date" />
+                  <div class="form-field">
+                    <label for="quick-event-title" data-i18n="eventTitleLabel">Event Title</label>
+                    <input
+                      id="quick-event-title"
+                      type="text"
+                      required
+                      placeholder="e.g. Study group / Meeting"
+                      data-i18n-placeholder="eventTitlePlaceholder"
+                    />
+                  </div>
+                  <div class="form-field">
+                    <label for="quick-event-category" data-i18n="categoryLabel">Category</label>
+                    <select class="select-input" id="quick-event-category"></select>
+                  </div>
+                  <div class="form-field">
+                    <label for="quick-event-note" data-i18n="eventNoteLabel">Notes (Optional)</label>
+                    <textarea
+                      id="quick-event-note"
+                      rows="2"
+                      placeholder="Details, location, or reminder..."
+                      data-i18n-placeholder="eventNotePlaceholder"
+                    ></textarea>
+                  </div>
+                  <button class="btn btn-primary full-width" type="submit" data-i18n="saveEventBtn">
+                    Save Event
+                  </button>
+                </form>
+
+                <hr class="divider" />
+
+                <h4 class="sub-heading" data-i18n="dayEventsHeading">Events on This Day</h4>
+                <ul class="event-list compact-list" id="selected-day-events"></ul>
+              </div>
+
+              <div class="panel-card">
+                <h3 class="panel-title" data-i18n="upcomingHolidaysHeading">Upcoming Holidays</h3>
+                <ul class="holiday-list compact-list" id="upcoming-holidays-list"></ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW 2: DATE CONVERTER -->
+        <section class="view-section" id="view-converter" aria-labelledby="converter-heading">
+          <div class="section-header">
+            <h2 id="converter-heading" data-i18n="converterTitle">Ethiopian &amp; Gregorian Date Converter</h2>
+            <p data-i18n="converterDesc">Accurate bidirectional conversion including leap years and Pagume (5 or 6 days).</p>
+          </div>
+
+          <div class="converter-grid">
+            <!-- Ethiopian to Gregorian -->
+            <div class="panel-card">
+              <h3 class="panel-title" data-i18n="ethToGregTitle">Ethiopian → Gregorian</h3>
+              <form id="eth-to-greg-form" class="stack-form" novalidate>
+                <div class="form-row-3">
+                  <div class="form-field">
+                    <label for="eth-year-input" data-i18n="yearLabel">Year (E.C.)</label>
+                    <input id="eth-year-input" type="number" min="1" max="9999" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="eth-month-input" data-i18n="monthLabel">Month (1–13)</label>
+                    <select id="eth-month-input"></select>
+                  </div>
+                  <div class="form-field">
+                    <label for="eth-day-input" data-i18n="dayLabel">Day</label>
+                    <input id="eth-day-input" type="number" min="1" max="30" required />
+                  </div>
+                </div>
+                <button class="btn btn-primary" type="submit" data-i18n="convertBtn">
+                  Convert Date
+                </button>
+              </form>
+              <p class="form-error" id="eth-to-greg-error" role="alert"></p>
+              <div class="result-box" id="eth-to-greg-result" aria-live="polite">
+                <span class="result-placeholder" data-i18n="convertedResultPlaceholder">Converted date will appear here.</span>
+              </div>
+            </div>
+
+            <!-- Gregorian to Ethiopian -->
+            <div class="panel-card">
+              <h3 class="panel-title" data-i18n="gregToEthTitle">Gregorian → Ethiopian</h3>
+              <form id="greg-to-eth-form" class="stack-form" novalidate>
+                <div class="form-field">
+                  <label for="greg-date-input" data-i18n="gregDateLabel">Gregorian Date</label>
+                  <input id="greg-date-input" type="date" required />
+                </div>
+                <button class="btn btn-primary" type="submit" data-i18n="convertBtn">
+                  Convert Date
+                </button>
+              </form>
+              <p class="form-error" id="greg-to-eth-error" role="alert"></p>
+              <div class="result-box" id="greg-to-eth-result" aria-live="polite">
+                <span class="result-placeholder" data-i18n="convertedResultPlaceholder">Converted date will appear here.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: HOLIDAYS -->
+        <section class="view-section" id="view-holidays" aria-labelledby="holidays-heading">
+          <div class="section-header">
+            <h2 id="holidays-heading" data-i18n="holidaysTitle">Ethiopian Holidays</h2>
+            <p id="holidays-year-subtitle" data-i18n="holidaysDesc">Fixed-date celebrations and movable religious holidays.</p>
+          </div>
+
+          <div class="holidays-grid">
+            <div class="panel-card">
+              <h3 class="panel-title" data-i18n="fixedHolidaysTitle">Fixed-Date Holidays</h3>
+              <ul class="holiday-list" id="fixed-holidays-list"></ul>
+            </div>
+
+            <div class="panel-card">
+              <h3 class="panel-title" data-i18n="movableHolidaysTitle">Movable Religious Holidays</h3>
+              <ul class="holiday-list" id="movable-holidays-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: MY EVENTS -->
+        <section class="view-section" id="view-events" aria-labelledby="events-heading">
+          <div class="section-header">
+            <h2 id="events-heading" data-i18n="eventsTitle">My Events</h2>
+            <p data-i18n="eventsDesc">Create, edit, and manage personal events stored locally in your browser.</p>
+          </div>
+
+          <div class="events-layout">
+            <div class="panel-card">
+              <h3 class="panel-title" id="event-form-heading" data-i18n="createEditEventTitle">Create / Edit Event</h3>
+              <form id="event-manager-form" class="stack-form" novalidate>
+                <input type="hidden" id="event-edit-id" />
+                <div class="form-field">
+                  <label for="event-eth-date-input" data-i18n="ethDateInputLabel">Ethiopian Date (YYYY-MM-DD)</label>
+                  <input
+                    id="event-eth-date-input"
+                    type="text"
+                    required
+                    placeholder="e.g. 2019-04-04"
+                    data-i18n-placeholder="ethDateInputPlaceholder"
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="event-title-input" data-i18n="eventTitleLabel">Event Title</label>
+                  <input
+                    id="event-title-input"
+                    type="text"
+                    required
+                    placeholder="e.g. Project Presentation"
+                    data-i18n-placeholder="eventTitlePlaceholder"
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="event-category-input" data-i18n="categoryLabel">Category</label>
+                  <select class="select-input" id="event-category-input"></select>
+                </div>
+                <div class="form-field">
+                  <label for="event-note-input" data-i18n="eventNoteLabel">Notes</label>
+                  <textarea
+                    id="event-note-input"
+                    rows="3"
+                    placeholder="Add details..."
+                    data-i18n-placeholder="eventNotePlaceholder"
+                  ></textarea>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit" id="event-submit-btn" data-i18n="saveEventBtn">
+                    Save Event
+                  </button>
+                  <button class="btn btn-ghost" type="button" id="event-cancel-edit-btn" hidden data-i18n="cancelBtn">
+                    Cancel
+                  </button>
+                </div>
+                <p class="form-error" id="event-form-error" role="alert"></p>
+              </form>
+
+              <hr class="divider" />
+
+              <h4 class="sub-heading" data-i18n="backupHeading">Backup &amp; Restore (JSON)</h4>
+              <div class="form-actions backup-actions">
+                <button class="btn btn-secondary btn-sm" id="export-json-btn" type="button" data-i18n="exportJsonBtn">
+                  ⬇ Export JSON
+                </button>
+                <label class="btn btn-secondary btn-sm file-upload-label" for="import-json-input" data-i18n="importJsonBtn">
+                  ⬆ Import JSON
+                </label>
+                <input id="import-json-input" type="file" accept="application/json,.json" hidden />
+              </div>
+              <p class="form-feedback" id="backup-feedback" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header-row">
+                <h3 class="panel-title" data-i18n="savedEventsHeading">Saved Events</h3>
+                <div class="filter-controls">
+                  <label class="sr-only" for="event-filter-category" data-i18n="filterCategoryLabel">Filter by Category</label>
+                  <select class="select-input select-sm" id="event-filter-category"></select>
+                  <label class="sr-only" for="event-filter-search" data-i18n="filterSearchLabel">Search Events</label>
+                  <input
+                    class="text-input input-sm"
+                    id="event-filter-search"
+                    type="search"
+                    placeholder="Filter events..."
+                    data-i18n-placeholder="filterSearchPlaceholder"
+                  />
+                </div>
+              </div>
+              <ul class="event-list" id="all-events-list"></ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
