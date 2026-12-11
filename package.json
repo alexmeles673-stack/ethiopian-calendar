@@ -1,0 +1,28 @@
+{
+  "name": "ethiopian-calendar",
+  "version": "1.0.0",
+  "description": "An interactive, responsive **Ethiopian Calendar** web application built with **HTML5**, **CSS3**, and **Vanilla JavaScript** (ES Modules) with **LocalStorage** persistence.",
+  "main": "sw.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alexmeles673-stack/ethiopian-calendar.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/alexmeles673-stack/ethiopian-calendar/issues"
+  },
+  "homepage": "https://github.com/alexmeles673-stack/ethiopian-calendar#readme",
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
+  }
+}
